@@ -33,7 +33,7 @@ try {
   }
 
   if (warnings.length) {
-    const msg = `[lean-dev-kit] ${warnings.join('; ')}. Lancia /lean-dev-kit:init-lean.`;
+    const msg = `[lean-dev-kit] ${warnings.join('; ')}. Lancia /lean-dev-kit:check.`;
     // systemMessage = visibile all'utente; additionalContext = visibile a Claude
     process.stdout.write(JSON.stringify({
       systemMessage: msg,

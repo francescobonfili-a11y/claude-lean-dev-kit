@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * lean-dev-kit init-lean: rileva lo stack. PER DEFAULT NON LIMITA NULLA: Claude resta libero di
+ * lean-dev-kit check, permessi: rileva lo stack. PER DEFAULT NON LIMITA NULLA: Claude resta libero di
  * leggere ogni file. Le restrizioni sono opt-in e vanno in .claude/settings.json (merge: non tocca
  * altre chiavi ne' regole esistenti):
  *   --deny       permissions.deny per cartelle generate/dipendenze (node_modules, dist, .venv...)
  *   --ask-locks  lockfile esistenti in permissions.ask (lettura solo con permesso)
  * Senza --apply mostra solo l'anteprima. Con --apply scrive, dopo backup se il file esisteva.
- * Uso: node init-lean.js [cartella-progetto] [--deny] [--ask-locks] [--apply]
+ * Uso: node permissions.js [cartella-progetto] [--deny] [--ask-locks] [--apply]
  */
 const fs = require('fs');
 const path = require('path');
@@ -17,36 +17,13 @@ const ASK_LOCKS = args.includes('--ask-locks');
 const DENY = args.includes('--deny');
 const proj = path.resolve(args.find(a => !a.startsWith('--')) || process.env.CLAUDE_PROJECT_DIR || process.cwd());
 
-let entries = [];
-try { entries = fs.readdirSync(proj, { withFileTypes: true }); } catch { console.error(`Cartella non leggibile: ${proj}`); process.exit(1); }
-// Monorepo: oltre alla radice si guardano le sottocartelle di primo livello (frontend/, backend/...).
-const SKIP = new Set(['node_modules', 'dist', 'build', 'target', 'vendor', 'storage', 'docs']);
-const locations = [''].concat(entries.filter(e => e.isDirectory() && !e.name.startsWith('.') && !SKIP.has(e.name)).map(e => e.name));
-const listDir = loc => { try { return fs.readdirSync(path.join(proj, loc)); } catch { return []; } };
+const { STACKS, detectStacks } = require('./stacks');
+
+let found = [];
+try { found = detectStacks(proj); } catch { console.error(`Cartella non leggibile: ${proj}`); process.exit(1); }
 
 // Regole comuni a ogni progetto. Log e .env NON si bloccano: servono per debuggare e verificare le configurazioni.
 const COMMON_DENY = ['coverage/**'];
-
-// detect: come riconoscere lo stack. deny: percorsi rumorosi. ask: lockfile (opzionali).
-const STACKS = {
-  node:   { detect: (has) => has('package.json'), deny: ['node_modules/**', 'dist/**', 'build/**', '.next/**', '.nuxt/**'], ask: ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'] },
-  python: { detect: (has) => has('pyproject.toml') || has('requirements.txt') || has('setup.py') || has('.venv') || has('venv'), deny: ['.venv/**', 'venv/**', '**/__pycache__/**', '.pytest_cache/**'], ask: ['poetry.lock', 'uv.lock', 'Pipfile.lock'] },
-  dotnet: { detect: (has, hasExt) => hasExt('.sln') || hasExt('.csproj'), deny: ['**/bin/**', '**/obj/**'], ask: ['**/packages.lock.json'] },
-  rust:   { detect: (has) => has('Cargo.toml'), deny: ['target/**'], ask: ['Cargo.lock'] },
-  go:     { detect: (has) => has('go.mod'), deny: ['vendor/**'], ask: ['go.sum'] },
-  java:   { detect: (has) => has('pom.xml') || has('build.gradle') || has('build.gradle.kts'), deny: ['target/**', 'build/**', '.gradle/**'], ask: [] },
-  php:    { detect: (has) => has('composer.json'), deny: ['vendor/**'], ask: ['composer.lock'] },
-  unity:  { detect: (has) => has('Assets') && has('ProjectSettings'), deny: ['Library/**', 'Temp/**', 'Logs/**', '**/obj/**'], ask: [] },
-};
-
-// found: { stack, loc } per ogni stack trovato nella radice o in una sottocartella.
-const found = [];
-for (const loc of locations) {
-  const names = listDir(loc);
-  const has = n => names.includes(n);
-  const hasExt = ext => names.some(e => e.endsWith(ext));
-  for (const k of Object.keys(STACKS)) if (STACKS[k].detect(has, hasExt)) found.push({ stack: k, loc });
-}
 // Pattern gia' globali (**/...) restano tali; gli altri sono relativi alla cartella dello stack.
 const rule = (loc, p) => `Read(./${loc && !p.startsWith('**/') ? loc + '/' : ''}${p})`;
 const wantDeny = !DENY ? [] : [...new Set([...found.flatMap(({ stack, loc }) => STACKS[stack].deny.map(p => rule(loc, p))), ...COMMON_DENY.map(p => rule('', p))])];

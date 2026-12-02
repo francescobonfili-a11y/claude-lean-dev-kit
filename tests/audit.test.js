@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const script = path.join(__dirname, '..', 'skills', 'audit', 'audit.js');
+const script = path.join(__dirname, '..', 'skills', 'check', 'audit.js');
 const write = (f, c) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); };
 
 function env() {

@@ -1,6 +1,6 @@
 {
   "name": "lean-dev-kit",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "description": "Regolatore lean: plugin on-demand per progetto, CLAUDE.md compatto, suggerimenti di skill per richiesta.",
   "author": { "name": "francescobonfili-a11y" }
 }

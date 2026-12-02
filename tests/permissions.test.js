@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const script = path.join(__dirname, '..', 'skills', 'init-lean', 'init-lean.js');
+const script = path.join(__dirname, '..', 'skills', 'check', 'permissions.js');
 const run = (dir, ...a) => spawnSync('node', [script, dir, ...a], { encoding: 'utf-8' });
 const mk = files => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ild-'));

@@ -8,15 +8,14 @@ Regolatore leggero per Claude Code: ogni skill/plugin si attiva solo quando serv
 2. **Un modello per fase.** `opusplan`: Opus in plan mode (design), Sonnet per implementare.
 3. **Il lavoro largo esce da Claude.** Contesto ampio → Gemini (`/ext-analyze`), seconda opinione sul diff → modello esterno (`/ext-review`).
 4. **Le skill del kit non si auto-invocano** (`disable-model-invocation`): zero token finché non le lanci.
-5. **Claude resta libero di leggere ogni file.** Il kit riduce il contesto fisso, non le capacita': le restrizioni (`permissions.deny`/`ask`) sono solo opt-in (`init-lean.js --deny`).
+5. **Claude resta libero di leggere ogni file.** Il kit riduce il contesto fisso, non le capacita': le restrizioni (`permissions.deny`/`ask`) sono solo opt-in (`/lean-dev-kit:check`, passo permessi).
 
 ## Componenti
 
 | Componente | Cosa fa |
 |---|---|
-| `/lean-dev-kit:audit` | In qualsiasi progetto stima il contesto fisso (agenti, CLAUDE.md, MEMORY.md, skill, MCP, plugin; baseline con `--save`; stima calibrata, il valore esatto e' `/context`) e classifica i risparmi |
+| `/lean-dev-kit:check [--save]` | Controllo del progetto in un solo comando: stima il contesto fisso (agenti, CLAUDE.md, MEMORY.md, skill, MCP, plugin; baseline con `--save`; il valore esatto e' `/context`), crea un `CLAUDE.md` minimo se manca, comprime quello pesante in `docs/moduli/`, fa il triage degli agenti (archivia, non cancella). Restrizioni di lettura solo su richiesta |
 | `/lean-dev-kit:setup` | Allinea **questa postazione**: `opusplan`, effort `medium`, autocompact 50 e blocco di regole in `~/.claude/CLAUDE.md` (marcatori, idempotente, anteprima + backup). Da lanciare su ogni PC |
-| `/lean-dev-kit:init-lean` | Comprime `CLAUDE.md`, fa il triage degli agenti del progetto (archivia, non cancella) |
 | `/lean-dev-kit:mode [status\|base\|memory\|full]` | Accende i plugin pesanti solo nel progetto corrente |
 | Hook `SessionStart` | Solo in un progetto: avvisa se `CLAUDE.md` e' pesante |
 | Hook `UserPromptSubmit` | Suggerisce la skill adatta alla richiesta (bug, feature, test, review, API, analisi, memoria, costi). Una volta per tipo e sessione, silenzioso se nulla corrisponde |
@@ -39,7 +38,7 @@ Nessuna skill del kit si auto-invoca (`disable-model-invocation`): zero token fi
 /lean-dev-kit:setup          # anteprima, poi conferma
 ```
 
-Su ogni progetto: `/lean-dev-kit:audit`, poi se serve `/lean-dev-kit:init-lean`.
+Su ogni progetto: `/lean-dev-kit:check`. Dalla 4.0.0 sostituisce `/lean-dev-kit:audit` e `/lean-dev-kit:init-lean`.
 
 ## Aggiornamento
 
@@ -53,9 +52,9 @@ L'update reinstalla solo se `version` in `.claude-plugin/plugin.json` cambia: og
 
 ```
 .claude-plugin/{plugin.json, marketplace.json}
-skills/{audit,setup,mode}/{SKILL.md, *.js}
-skills/init-lean/{SKILL.md, init-lean.js}
-tests/{init-lean,audit,hooks}.test.js  (node --test tests/)
+skills/check/{SKILL.md, audit.js, claude-md.js, permissions.js, stacks.js}
+skills/{setup,mode}/{SKILL.md, *.js}
+tests/*.test.js  (node --test tests/)
 hooks/{hooks.json, check-lean.js, suggest.js}
 templates/policy.md
 ```

@@ -33,7 +33,7 @@ const RULES = [
     text: 'memoria tra sessioni: /lean-dev-kit:mode memory (claude-mem) e riavvio' },
   { key: 'cost',
     re: /(\btoken\b.{0,30}\b(consum|usat|limit|spes|risparm|budget)|\b(consum|limit|risparm|budget)\w*.{0,30}\btoken|limite settimanale|contesto (pesante|troppo|pieno)|claude\.md (pesante|troppo))/i,
-    text: 'consumi/contesto: /lean-dev-kit:audit' },
+    text: 'consumi/contesto: /lean-dev-kit:check' },
 ];
 
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf-8')); } catch { return {}; } }

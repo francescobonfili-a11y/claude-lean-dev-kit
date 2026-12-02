@@ -29,7 +29,7 @@ test('suggest: una sola volta per tipo e sessione', () => {
 });
 
 test('suggest: silenzioso su slash command, prompt corti e testo neutro', () => {
-  assert.strictEqual(suggest('/lean-dev-kit:audit con un bug crash').out, null);
+  assert.strictEqual(suggest('/lean-dev-kit:check con un bug crash').out, null);
   assert.strictEqual(suggest('ok grazie').out, null);
   assert.strictEqual(suggest('rinomina la variabile count in total nel file utils').out, null);
 });
@@ -90,7 +90,7 @@ test('suggest: falsi positivi reali restano silenziosi', () => {
 });
 
 test('suggest: veri positivi su consumi, memoria e librerie', () => {
-  assert.match(ctx(suggest('stiamo consumando troppi token in questo progetto')), /audit/);
+  assert.match(ctx(suggest('stiamo consumando troppi token in questo progetto')), /lean-dev-kit:check/);
   assert.match(ctx(suggest('ti ricordi come avevamo gestito il login?')), /memory/);
   assert.match(ctx(suggest('serve un upgrade a laravel 11, ci sono breaking change?')), /context7/);
 });

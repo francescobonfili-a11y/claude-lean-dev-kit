@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * lean-dev-kit audit: stima il contesto FISSO che Claude carica in questo progetto
+ * lean-dev-kit check, audit: stima il contesto FISSO che Claude carica in questo progetto
  * (agenti, CLAUDE.md, skill, MCP, plugin) e classifica dove si risparmia di piu'.
  * Stima calibrata (vedi estAgent/estMd). Il valore esatto resta /context.
  * Uso: node audit.js [cartella-progetto]
@@ -38,7 +38,7 @@ for (const [label, dir] of [['utente', path.join(home, '.claude', 'agents')], ['
   const tokens = estAgent(files.reduce((s, f) => s + frontmatterLen(f), 0));
   rows.push({
     cat: `Agenti (${label})`, tokens, detail: `${files.length} file`,
-    advice: tokens > 3000 ? 'Troppi: archivia quelli non usati con /lean-dev-kit:init-lean (passo agenti).' : '',
+    advice: tokens > 3000 ? 'Troppi: archivia quelli non usati con /lean-dev-kit:check (passo agenti).' : '',
   });
 }
 
@@ -55,7 +55,7 @@ for (const [label, f] of [
   const lines = t.split(/\r?\n/).length;
   rows.push({
     cat: `CLAUDE.md (${label})`, tokens, detail: `${lines} righe, ${(t.length / 1024).toFixed(1)} KB`,
-    advice: tokens > 1500 ? 'Pesante: /lean-dev-kit:init-lean (sposta il dettaglio in docs/).' : '',
+    advice: tokens > 1500 ? 'Pesante: /lean-dev-kit:check (sposta il dettaglio in docs/).' : '',
   });
   if (/^\s*@\S+/m.test(t)) notes.push(`${label}: CLAUDE.md contiene import @file, il peso reale e' maggiore della stima.`);
 }
