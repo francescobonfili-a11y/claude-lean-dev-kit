@@ -47,6 +47,8 @@ Su ogni progetto: `/lean-dev-kit:audit`, poi se serve `/lean-dev-kit:init-lean`.
 /plugin marketplace update my-lean-marketplace
 ```
 
+L'update reinstalla solo se `version` in `.claude-plugin/plugin.json` cambia: ogni modifica a `hooks/`, `skills/` o `templates/` deve aumentarla (lo verifica `tests/version.test.js`).
+
 ## Struttura
 
 ```

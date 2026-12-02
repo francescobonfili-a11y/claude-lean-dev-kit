@@ -77,3 +77,24 @@ test('check-lean: avvisa se CLAUDE.md supera le soglie', () => {
   write(path.join(d, 'CLAUDE.md'), 'riga lunga di testo\n'.repeat(200));
   assert.match(check(d), /righe/);
 });
+
+// Falsi positivi reali raccolti dai transcript (dicembre 2026).
+test('suggest: falsi positivi reali restano silenziosi', () => {
+  for (const p of [
+    'sì, applica la soluzione col token di autenticazione',
+    'ricordiamoci che i dati del campionamento vanno inseriti nell\'attivita\'',
+    'porta in produzione, caricando la nuova versione del lims nell\'ambiente in produzione',
+    '<ide_opened_file>The user opened PlannerController.php with a bug crash</ide_opened_file> rinomina la variabile count in total',
+    '<pasted_content id="a1">consumo token limite settimanale, refactor architettura</pasted_content> rinomina la variabile count in total',
+  ]) assert.strictEqual(suggest(p).out, null, p);
+});
+
+test('suggest: veri positivi su consumi, memoria e librerie', () => {
+  assert.match(ctx(suggest('stiamo consumando troppi token in questo progetto')), /audit/);
+  assert.match(ctx(suggest('ti ricordi come avevamo gestito il login?')), /memory/);
+  assert.match(ctx(suggest('serve un upgrade a laravel 11, ci sono breaking change?')), /context7/);
+});
+
+test('suggest: un errore incollato vale ancora come bug', () => {
+  assert.match(ctx(suggest('guarda qui <pasted_content id="b2">Exception: stack trace at line 3</pasted_content>')), /systematic-debugging/);
+});
